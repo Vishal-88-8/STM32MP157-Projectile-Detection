@@ -51,21 +51,20 @@
 #define PPS_POLARITY        TIM_INPUTCHANNELPOLARITY_RISING   /* 1 Hz PPS reference rising edge */
 #define IC_FILTER           0U
 
-/* Hold-Out output pin. Uncomment and set once you confirm which MCU pin sits
- * on CN7 pin 32/33 (and NOT PH11 - that is the TIM5_CH2 capture input).      */
-//#define HOLDOUT_PORT      GPIOx
-//#define HOLDOUT_PIN       GPIO_PIN_y
+/* Hold-Out output pin: Generates 1 ms pulse to gate downstream stations.
+ * Configured on CN7 Pin 32 (PD13). */
+#define HOLDOUT_PORT        GPIOD
+#define HOLDOUT_PIN         GPIO_PIN_13
 
-/* Optional Hold-In gate: polled input, active low, starts a dead-time.
- * Leave 0 unless a separate Hold-In line is really wired to this pin.        */
-#define USE_HOLDIN          0
+/* Hold-In gate: Input from upstream station via PC817 optocoupler.
+ * Active-low: falling edge initiates 1 ms dead-time window to ignore noise.
+ * Configured on CN7 Pin 15 (PG15). */
+#define USE_HOLDIN          1
 #define HOLDIN_PORT         GPIOG
 #define HOLDIN_PIN          GPIO_PIN_15
 
-/* Bench self-test: fires a software trigger every N ms (0 = off).
- * 2000U fires a heartbeat test event every 2 seconds for bench testing with A7;
- * Set to 0U when taking oscilloscope measurements with real signal generator. */
-#define SELFTEST_PERIOD_MS  2000U
+/* Bench self-test: 0 = disabled (fires only on real external hardware signals) */
+#define SELFTEST_PERIOD_MS  0U
 /* ========================================================================= */
 
 /* 1 = records are published to the A7 only after the NEXT PPS edge (T_k+1)
@@ -212,10 +211,12 @@ int main(void)
     {
       static uint8_t prev = 1;
       uint8_t now = (HAL_GPIO_ReadPin(HOLDIN_PORT, HOLDIN_PIN) == GPIO_PIN_SET);
-      if (prev && !now)               /* falling edge -> start dead-time */
+      if (prev && !now)               /* falling edge on Hold-In */
       {
-        last_accept = TIM5->CNT;
+        uint32_t t_hold = TIM5->CNT;
+        last_accept = t_hold;         /* enforce 1 ms dead-time */
         have_last   = 1;
+        ring_push(t_hold, EVENT_TYPE_HOLD_IN); /* log Hold-In event to SRAM3 */
       }
       prev = now;
     }
