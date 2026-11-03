@@ -49,11 +49,12 @@ MEMORY
   RETRAM_interrupts (xrw)  : ORIGIN = 0x00000000,  LENGTH = 0x00000600
   SRAM1_text        (xrw)  : ORIGIN = 0x10000000,  LENGTH = 128K
   SRAM2_data        (xrw)  : ORIGIN = 0x10020000,  LENGTH = 128K
-  SRAM3_ipc_shm     (xrw)  : ORIGIN = 0x10040000,  LENGTH = 64K
+  SRAM3_ipc_shm     (xrw)  : ORIGIN = 0x10046000,  LENGTH = 8K
   SRAM4             (xrw)  : ORIGIN = 0x10050000,  LENGTH = 64K
 }
 
-/* Symbols needed for OpenAMP to enable rpmsg */
+/* Symbols indicate the raw shared-memory window (NOT OpenAMP vrings).
+ * Region: 0x10046000-0x10047FFF (8 KB, free gap in SRAM3 not used by remoteproc) */
 __OPENAMP_region_start__ = ORIGIN(SRAM3_ipc_shm);
 __OPENAMP_region_end__   = ORIGIN(SRAM3_ipc_shm) + LENGTH(SRAM3_ipc_shm);
 

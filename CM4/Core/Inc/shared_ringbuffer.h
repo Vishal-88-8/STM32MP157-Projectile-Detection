@@ -1,7 +1,11 @@
 /**
  * @file shared_ringbuffer.h
  * @brief Memory map and data structure for Cortex-M4 <-> Cortex-A7 IPC
- * @note Target Address: SRAM3 (0x10040000) on STM32MP157F
+ * @note Target Address: SRAM3 safe window (0x10046000, 8 KB) on STM32MP157F
+ *       The region 0x10040000-0x10045FFF is reserved by the remoteproc driver
+ *       (vdev0vring0/1 + vdev0buffer). This buffer starts in the free 8 KB gap
+ *       at 0x10046000-0x10047FFF which is NOT listed in any device-tree
+ *       reserved-memory node, making it safe for raw shared memory.
  *
  * VASAVI COLLEGE OF ENGINEERING - DEPARTMENT OF ECE
  * PROJECTILE DETECTION WITH IR SENSOR USING STM32 (Nanosecond Framework)
@@ -12,8 +16,8 @@
 
 #include <stdint.h>
 
-#define SHARED_SRAM_BASE_ADDR   0x10040000UL
-#define SHARED_SRAM_SIZE        0x00010000UL  /* 64 KB */
+#define SHARED_SRAM_BASE_ADDR   0x10046000UL
+#define SHARED_SRAM_SIZE        0x00002000UL  /* 8 KB */
 #define RINGBUFFER_CAPACITY     64
 #define RINGBUFFER_MAGIC        0x53544D33UL  /* "STM3" */
 

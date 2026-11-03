@@ -102,7 +102,7 @@
 TIM_HandleTypeDef htim5;
 
 /* USER CODE BEGIN PV */
-/* Shared SRAM3 ring buffer, physical base 0x10040000 */
+/* Shared SRAM3 ring buffer, physical base 0x10046000 (8 KB safe window) */
 volatile shared_ringbuffer_t * const shared_buf = (shared_ringbuffer_t *) SHARED_SRAM_BASE_ADDR;
 
 static volatile uint32_t last_pps_tick   = 0;   /* T_k  : latest PPS capture   */
