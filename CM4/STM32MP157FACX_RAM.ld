@@ -55,8 +55,8 @@ MEMORY
 
 /* Symbols indicate the raw shared-memory window (NOT OpenAMP vrings).
  * Region: 0x10046000-0x10047FFF (8 KB, free gap in SRAM3 not used by remoteproc) */
-__OPENAMP_region_start__ = ORIGIN(SRAM3_ipc_shm);
-__OPENAMP_region_end__   = ORIGIN(SRAM3_ipc_shm) + LENGTH(SRAM3_ipc_shm);
+__SHARED_MEMORY_START__ = ORIGIN(SRAM3_ipc_shm);
+__SHARED_MEMORY_END__   = ORIGIN(SRAM3_ipc_shm) + LENGTH(SRAM3_ipc_shm);
 
 /* Sections */
 SECTIONS
